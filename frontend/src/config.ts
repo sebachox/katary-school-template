@@ -1,8 +1,8 @@
-// 👉 PASO React: ponle la marca de TU proyecto.
+// Marca de La Navaja (ver IDEA.md).
 export const config = {
-  brandName: "Café Andino",
-  tagline: "Café de especialidad colombiano, directo de la finca a tu taza.",
-  accentColor: "#f28d27",
-  itemsTitle: "Nuestros productos",
+  brandName: "La Navaja",
+  tagline: "Cortes clásicos, estilo moderno.",
+  accentColor: "#1F1F1F",
+  itemsTitle: "Nuestros servicios",
   agentName: "Lua",
 };
