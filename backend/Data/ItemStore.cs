@@ -12,11 +12,12 @@ public class ItemStore
 
     public ItemStore()
     {
-        // 👉 PASO .NET: reemplaza estos datos de ejemplo por los de TU idea.
-        Seed(new Item(0, "Café Nariño 500 g", "Notas a panela y cítricos, tostión media.", "Café", 42000));
-        Seed(new Item(0, "Café Huila 250 g", "Dulce, cuerpo medio, ideal para método V60.", "Café", 28000));
-        Seed(new Item(0, "Prensa francesa", "Cafetera de 600 ml en vidrio y acero.", "Accesorios", 89000));
-        Seed(new Item(0, "Molino manual", "Molienda ajustable en cerámica.", "Accesorios", 120000));
+        // Servicios de ejemplo de La Navaja (precio en COP, duración en minutos).
+        Seed(new Item(0, "Corte clásico", "Corte a tijera y máquina con acabado a navaja.", "Corte", 25000, 30));
+        Seed(new Item(0, "Fade moderno", "Degradado bajo, medio o alto con diseño a elección.", "Corte", 30000, 45));
+        Seed(new Item(0, "Perfilado de barba", "Perfilado con navaja, toalla caliente y aceite.", "Barba", 18000, 20));
+        Seed(new Item(0, "Combo corte + barba", "Corte a elección más perfilado completo de barba.", "Combo", 40000, 60));
+        Seed(new Item(0, "Tratamiento capilar", "Limpieza profunda, masaje e hidratación del cuero cabelludo.", "Tratamiento", 35000, 40));
     }
 
     public IEnumerable<Item> GetAll() => _items.Values.OrderBy(i => i.Id);

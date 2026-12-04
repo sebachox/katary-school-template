@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "../api";
 import { config } from "../config";
 import type { ChatMessage } from "../types";
+import { SendIcon } from "./Icons";
 
 export function AgentChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -32,9 +33,12 @@ export function AgentChat() {
   };
 
   return (
-    <aside className="card chat">
-      <h2>🤖 {config.agentName}</h2>
-      <div className="messages">
+    <aside className="chat" id="asistente" aria-labelledby="titulo-chat">
+      <div className="chat-head">
+        <h2 id="titulo-chat">Pregúntale a {config.agentName}</h2>
+        <p className="chat-sub">Te recomienda un servicio según tu estilo, tu tiempo y tu presupuesto.</p>
+      </div>
+      <div className="messages" aria-live="polite">
         {messages.map((m, i) => (
           <p key={i} className={`bubble ${m.role}`}>
             {m.content}
@@ -42,11 +46,20 @@ export function AgentChat() {
         ))}
         {thinking && <p className="bubble assistant muted">Pensando…</p>}
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
       <form onSubmit={send} className="chat-form">
-        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Escribe tu pregunta…" />
-        <button className="primary" disabled={thinking}>
-          Enviar
+        <input
+          aria-label={`Mensaje para ${config.agentName}`}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Ej: tengo 30 minutos y quiero arreglarme la barba"
+        />
+        <button className="primary icon-text" disabled={thinking || !input.trim()} aria-label="Enviar mensaje">
+          <SendIcon />
         </button>
       </form>
     </aside>

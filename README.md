@@ -1,89 +1,99 @@
-# Katary School — Plantilla
+# La Navaja · Gestión de citas para barbería
 
-Proyecto base para la sesión práctica: **API .NET 9 + React (Vite)**, pensado para que lo adaptes a tu idea **dirigiendo a tu asistente de código** (OpenCode, Claude Code o Codex).
+> *Cortes clásicos, estilo moderno.*
 
-## Trabaja con tu asistente de código
+Plataforma para la barbería **La Navaja**: los clientes consultan los servicios sabiendo **cuánto cuestan y cuánto duran**, y **Lua**, la asistente con IA, les recomienda el servicio ideal según su estilo, su tiempo y su presupuesto. Los barberos pueden agregar o quitar servicios desde un panel.
 
-1. Abre tu asistente **dentro de esta carpeta** (`opencode`, `claude` o `codex`).
-2. Completa **IDEA.md** con su ayuda: es el contexto de tu proyecto.
-3. **AGENTS.md** le dice a tu asistente que lea IDEA.md antes de cada tarea y qué reglas seguir (Claude Code lo lee a través de **CLAUDE.md**).
-4. Pide cambios pequeños, pide que compile para verificar y **haz commit** después de cada paso.
+Proyecto de práctica de **Katary School** (API .NET 9 + React), construido dirigiendo a un asistente de código. La Navaja es una barbería ficticia.
 
-¿No tienes las herramientas? Sigue la guía de preparación de la clase: https://school.katary.co/preparacion
+![Vista de escritorio](.impeccable/review/desktop.png)
 
-```
-AGENTS.md  Reglas para tu asistente de código (CLAUDE.md lo importa)
-IDEA.md    Tu idea: el contexto de tu asistente
-backend/   Minimal API en C#  → http://localhost:5080
-frontend/  React + TypeScript → http://localhost:5173
-```
+<p align="center"><img src=".impeccable/review/mobile.png" alt="Vista en celular" width="300"></p>
 
-## Requisitos
-- Git, Node.js 20+, .NET SDK 9
-- Un asistente de código: OpenCode (gratis), Claude Code o Codex
-- (Bonus, opcional) Una cuenta de Google para la API key gratis de Gemini
+## Qué implementamos
 
-## Correr el proyecto
+### Backend (.NET 9 Minimal API)
+- **Modelo de servicio** (`backend/Models/Item.cs`): nombre, descripción, categoría, precio y el dato extra **`DurationMinutes`** (duración en minutos, para organizar la agenda).
+- **Catálogo de ejemplo** (`backend/Data/ItemStore.cs`) con 5 servicios:
+
+  | Servicio | Categoría | Precio (COP) | Duración |
+  |---|---|---|---|
+  | Corte clásico | Corte | 25.000 | 30 min |
+  | Fade moderno | Corte | 30.000 | 45 min |
+  | Perfilado de barba | Barba | 18.000 | 20 min |
+  | Combo corte + barba | Combo | 40.000 | 60 min |
+  | Tratamiento capilar | Tratamiento | 35.000 | 40 min |
+
+- **Endpoints:** `GET/POST/DELETE /api/items` para los servicios y `POST /api/agent` para el chat con Lua.
+
+### Frontend (React + Vite + TypeScript)
+Estilo **oscuro premium**: fondo negro carbón (`#1F1F1F`), detalles dorados, títulos en *Gloock* y texto en *Manrope*. Pensado primero para el celular.
+- **Carta de servicios** con categoría, precio y duración visibles en cada fila.
+- **Barra de agenda:** cada servicio dibuja su duración como un bloque dorado sobre una regla de 60 minutos, para comparar de un vistazo cuánto tiempo ocupa.
+- **Filtros por categoría** (Corte, Barba, Combo, Tratamiento).
+- **Panel del barbero** desplegable para agregar servicios (con validación y mensajes de error).
+- **Estados de carga, vacío y error**, iconos SVG propios, foco visible para teclado y respeto por "reducir movimiento".
+
+## Lua, la asistente de La Navaja
+
+Lua es un chat dentro de la página que funciona con **Google Gemini** (`gemini-3.5-flash-lite`).
+
+**Qué hace:**
+- Recomienda servicios según el estilo, el tiempo disponible y el presupuesto del cliente.
+- Siempre menciona el precio y la duración del servicio que recomienda.
+- Responde en español, con amabilidad y en máximo 3 frases.
+- **Nunca inventa** servicios, precios, duraciones, barberos ni horarios: si algo no está en el catálogo, lo dice.
+
+**Cómo funciona** (`POST /api/agent` → `backend/Agent/AgentService.cs`):
+1. Toma la personalidad de Lua (`Agent:SystemPrompt` en `backend/appsettings.json`).
+2. Le agrega el **catálogo real** de servicios en JSON, así responde solo con datos verdaderos (*grounding*).
+3. Envía la conversación a Gemini por su endpoint compatible con OpenAI y devuelve la respuesta al chat.
+
+Ejemplo de pregunta: *"Tengo 30 minutos y $30.000, ¿qué me recomiendas?"*
+
+## Cómo correrlo
+
+Requisitos: Git, Node.js 20+, .NET SDK 9.
 
 ```bash
-# Terminal 1 — API
+# Terminal 1: API → http://localhost:5080
 cd backend
 dotnet run
 
-# Terminal 2 — Frontend
+# Terminal 2: Frontend → http://localhost:5173
 cd frontend
 npm install
-cp .env.example .env
 npm run dev
 ```
 
-## Bonus: el asistente de tu producto (chat con IA gratis)
-
-### Opción A — Google Gemini (recomendada)
-1. Crea tu key en https://aistudio.google.com/apikey
-2. En `backend/`:
+### Activar a Lua (API key de Gemini)
+1. Crea tu key gratis en https://aistudio.google.com/apikey
+2. Guárdala con user-secrets, **dentro de `backend/`**:
    ```bash
    dotnet user-secrets set "Agent:ApiKey" "TU_KEY"
    ```
+3. Reinicia la API.
 
-### Opción B — Groq
-1. Crea tu key en https://console.groq.com/keys
-2. En `backend/`:
-   ```bash
-   dotnet user-secrets set "Agent:ApiKey" "TU_KEY_DE_GROQ"
-   dotnet user-secrets set "Agent:BaseUrl" "https://api.groq.com/openai/v1/"
-   dotnet user-secrets set "Agent:Model" "llama-3.3-70b-versatile"
-   ```
+**Nunca** pongas la key en `appsettings.json` ni la subas al repositorio.
 
-Reinicia la API después de guardar la key. **Nunca** pongas la key en `appsettings.json` ni hagas commit de ella.
+**Errores comunes:**
+- `404 ... model is no longer available`: el modelo fue retirado; cambia `Agent:Model` en `appsettings.json`.
+- `503 ... high demand`: Gemini está saturado en ese momento; espera un minuto y vuelve a intentar.
 
-## Dónde personalizar
+## Estructura
 
-| Qué | Archivo |
-|---|---|
-| Modelo de datos | `backend/Models/Item.cs` |
-| Datos de ejemplo | `backend/Data/ItemStore.cs` |
-| Personalidad del agente | `backend/appsettings.json` → `Agent:SystemPrompt` |
-| Lógica del agente | `backend/Agent/AgentService.cs` |
-| Nombre, eslogan y color | `frontend/src/config.ts` |
-| Tipo `Item` en TypeScript | `frontend/src/types.ts` |
-| Tarjeta de cada elemento | `frontend/src/components/ItemList.tsx` |
+```
+IDEA.md      La idea del proyecto (contexto para el asistente de código)
+PRODUCT.md   Usuarios, propósito y principios del producto
+AGENTS.md    Reglas para el asistente de código (CLAUDE.md lo importa)
+backend/     Minimal API en C#
+frontend/    React + TypeScript
+.claude/     Skills del asistente (impeccable, frontend-design, api-design-principles, find-skills)
+.impeccable/ Contrato de diseño y capturas de la interfaz
+```
 
-Para probar la API sin frontend usa `backend/KataryApi.http` (VS Code + extensión REST Client, o Rider/Visual Studio).
-
-## ¿Cómo funciona el chat del producto?
-
-`POST /api/agent` recibe la conversación, y `AgentService`:
-1. Toma tu **system prompt** (la personalidad).
-2. Agrega tu **catálogo actual** en JSON (grounding: el modelo responde con tus datos reales).
-3. Envía todo a `{BaseUrl}/chat/completions` (formato compatible con OpenAI, así que sirve para Gemini, Groq y otros).
-
-## ¿Dónde se guardan los datos?
-
-En **memoria** (`backend/Data/ItemStore.cs`): los elementos viven mientras la API está corriendo y vuelven a los datos de ejemplo al reiniciarla. Nada sale de tu computador. Conectar una base de datos real es uno de los retos para casa.
-
-## Retos para casa
-1. Persistencia: guarda los items en una base de datos (SQLite o PostgreSQL) con Entity Framework Core.
-2. Tools / function calling: que el agente pueda crear elementos.
-3. Historial de chat por usuario.
-4. Deploy del frontend y la API.
+## Próximos pasos
+- **Reserva real de citas:** elegir fecha, hora y barbero (hoy la página muestra y gestiona servicios, pero todavía no reserva).
+- **Agenda para barberos** organizada por la duración de cada servicio.
+- Guardar los datos en una base de datos (hoy viven en memoria y se reinician con la API).
+- Reintento automático cuando Gemini responde 503.
